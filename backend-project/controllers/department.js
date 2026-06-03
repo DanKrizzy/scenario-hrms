@@ -36,7 +36,7 @@ export const createDepartment = async (req, res) => {
 export const getAllDepartments = async (req, res) => {
   try {
     const [departments] = await pool.query(
-      "SELECT depart_id, departname, manager_user_id FROM departments ORDER BY departname",
+      "SELECT depart_id, departname FROM departments ORDER BY departname",
     );
 
     return res.status(200).json({ departments });

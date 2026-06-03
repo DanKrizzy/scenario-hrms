@@ -10,11 +10,9 @@ import {
   runValidators,
   validateDate,
   validateEmail,
-  validatePassword,
   validatePhone,
   validatePositiveNumber,
   validateRequired,
-  validateUsername,
 } from "../lib/validation";
 
 const STATUS_OPTIONS = [
@@ -41,8 +39,6 @@ const SparePart = () => {
   const [empemail, setEmpEmail] = useState("");
   const [empstatus, setEmpStatus] = useState("");
   const [emphiredate, setEmpHireDate] = useState("");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [positionId, setPositionId] = useState("");
   const [departmentId, setDepartmentId] = useState("");
   const [employees, setEmployees] = useState([]);
@@ -94,8 +90,6 @@ const SparePart = () => {
       empemail: validateEmail(empemail, "Email"),
       empstatus: validateRequired(empstatus, "Status"),
       emphiredate: validateDate(emphiredate, "Hire date"),
-      username: validateUsername(username),
-      password: validatePassword(password),
       pos_id: validatePositiveNumber(positionId, "Position"),
       depart_id: validatePositiveNumber(departmentId, "Department"),
     });
@@ -114,8 +108,6 @@ const SparePart = () => {
         empemail: empemail.trim(),
         empstatus,
         emphiredate,
-        username: username.trim(),
-        password,
         pos_id: positionId,
         depart_id: departmentId,
       });
@@ -128,8 +120,6 @@ const SparePart = () => {
       setEmpEmail("");
       setEmpStatus("");
       setEmpHireDate("");
-      setUsername("");
-      setPassword("");
       setPositionId("");
       setDepartmentId("");
       await loadData();
@@ -308,23 +298,10 @@ const SparePart = () => {
                 placeholder="Select department"
                 error={errors.depart_id}
               />
-              <FormField
-                label="Username"
-                name="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Letters only"
-                error={errors.username}
-              />
-              <FormField
-                label="Password"
-                name="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Strong password"
-                error={errors.password}
-              />
+              <p className="text-sm text-slate-600">
+                Username will be generated from the employee first name in lowercase.
+                Default password is <strong>pass12345@A</strong>.
+              </p>
               <Button buttonType="submit" disabled={loading}>
                 {loading ? "Saving..." : "Add employee"}
               </Button>

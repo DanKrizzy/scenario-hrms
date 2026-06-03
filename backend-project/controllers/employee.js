@@ -39,8 +39,6 @@ export const createEmployee = async (req, res) => {
     empemail: validateEmail(employee.empemail),
     empstatus: validateStatus(employee.empstatus),
     emphiredate: validateDate(employee.emphiredate, "Hire date"),
-    username: validateUsername(employee.username),
-    password: validatePassword(employee.password),
     pos_id: validatePositiveNumber(employee.pos_id, "Position"),
     depart_id: validatePositiveNumber(employee.depart_id, "Department"),
   };
@@ -72,13 +70,22 @@ export const createEmployee = async (req, res) => {
       return res.status(400).json({ message: "Selected department does not exist" });
     }
 
-    const [existingUser] = await connection.query(
-      "SELECT user_id FROM users WHERE username = ?",
-      [employee.username],
+    const baseUsername = employee.empfirstname
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+    let usernameCandidate = baseUsername || "employee";
+    let suffix = 1;
+
+    const [existingUsers] = await connection.query(
+      "SELECT username FROM users WHERE username LIKE ?",
+      [`${usernameCandidate}%`],
     );
-    if (existingUser.length > 0) {
-      await connection.rollback();
-      return res.status(409).json({ message: "Username already exists" });
+    const existingUsernames = new Set(existingUsers.map((row) => row.username));
+
+    while (existingUsernames.has(usernameCandidate)) {
+      suffix += 1;
+      usernameCandidate = `${baseUsername}${suffix}`;
     }
 
     const [existingEmail] = await connection.query(
@@ -90,10 +97,10 @@ export const createEmployee = async (req, res) => {
       return res.status(409).json({ message: "Email already exists" });
     }
 
-    const hashedPassword = await bcrypt.hash(employee.password, 10);
+    const hashedPassword = await bcrypt.hash("pass12345@A", 10);
     const [userResult] = await connection.query(
       "INSERT INTO users(username, password, role) VALUES (?, ?, 'employee')",
-      [employee.username, hashedPassword],
+      [usernameCandidate, hashedPassword],
     );
 
     await connection.query(
